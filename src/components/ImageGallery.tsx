@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import Image from "next/image";
-import { CATEGORIES, GALLERY_IMAGES, type Category } from "../data/images";
+import { CATEGORIES, GALLERY_IMAGES, type Category } from "@/data/images";
 
 export default function ImageGallery() {
   const [activeCategory, setActiveCategory] = useState<Category>("All");
@@ -11,17 +10,10 @@ export default function ImageGallery() {
   const [isDark, setIsDark] = useState(true);
   const touchStartX = useRef<number | null>(null);
 
-  // Sync Tailwind dark class on <html>
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    document.documentElement.classList.toggle("dark", isDark);
   }, [isDark]);
 
-  // Filter images by category and search term
   const filteredImages = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return GALLERY_IMAGES.filter((img) => {
@@ -42,23 +34,26 @@ export default function ImageGallery() {
 
   const showNext = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev + 1) % filteredImages.length
+      prev === null || filteredImages.length === 0
+        ? null
+        : (prev + 1) % filteredImages.length
     );
   }, [filteredImages.length]);
 
   const showPrev = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null
+      prev === null || filteredImages.length === 0
         ? null
         : (prev - 1 + filteredImages.length) % filteredImages.length
     );
   }, [filteredImages.length]);
 
-  // Keyboard navigation & scroll lock when lightbox is open
   useEffect(() => {
     if (selectedIndex === null) return;
 
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowRight") showNext();
@@ -67,19 +62,19 @@ export default function ImageGallery() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selectedIndex, closeLightbox, showNext, showPrev]);
 
-  // Touch swipe handlers for mobile lightbox
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStartX.current = e.touches[0]?.clientX ?? null;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX.current === null) return;
-    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = endX - touchStartX.current;
     if (Math.abs(diff) > 50) {
       if (diff < 0) showNext();
       else showPrev();
@@ -88,20 +83,19 @@ export default function ImageGallery() {
   };
 
   const activeImage =
-    selectedIndex !== null ? filteredImages[selectedIndex] : null;
+    selectedIndex !== null ? filteredImages[selectedIndex] ?? null : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
-      {/* Glassmorphic Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/75">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/80">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
               Lumina <span className="text-indigo-500">Gallery</span>
             </h1>
 
-            {/* Mobile Theme Toggle */}
             <button
+              type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label="Toggle dark mode"
               className="rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100 sm:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -114,11 +108,15 @@ export default function ImageGallery() {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSelectedIndex(null);
+              }}
               placeholder="Search title, photographer..."
               className="w-full rounded-full border border-slate-200 bg-slate-100/80 px-4 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-900"
             />
             <button
+              type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label="Toggle dark mode"
               className="hidden rounded-full border border-slate-200 bg-white px-3 py-2 text-sm transition hover:bg-slate-100 sm:inline-flex dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
@@ -129,15 +127,14 @@ export default function ImageGallery() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Category Filters */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
               return (
                 <button
+                  type="button"
                   key={category}
                   onClick={() => {
                     setActiveCategory(category);
@@ -160,29 +157,25 @@ export default function ImageGallery() {
           </span>
         </div>
 
-        {/* Responsive Gallery Grid */}
         {filteredImages.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="gallery-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredImages.map((img, index) => (
-              <div
+              <button
+                type="button"
                 key={img.id}
                 onClick={() => setSelectedIndex(index)}
-                className="group relative aspect-\[4/3\] cursor-pointer overflow-hidden rounded-2xl bg-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900"
+                className="gallery-card group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-200 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-900"
               >
-                <Image
+                <img
                   src={img.src}
                   alt={img.title}
                   loading="lazy"
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                  unoptimized
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                 />
 
-                {/* Hover Overlay */}
-                <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-slate-950/85 via-slate-950/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <div className="translate-y-2 transition-transform duration-300 group-hover:translate-y-0">
-                    <span className="mb-1 inline-block rounded-full bg-indigo-500/80 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+                <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <div className="translate-y-2 transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                    <span className="mb-1 inline-block rounded-full bg-indigo-500/90 px-2.5 py-0.5 text-xs font-medium text-white">
                       {img.category}
                     </span>
                     <h2 className="text-lg font-semibold text-white">
@@ -193,7 +186,7 @@ export default function ImageGallery() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         ) : (
@@ -203,16 +196,18 @@ export default function ImageGallery() {
         )}
       </main>
 
-      {/* Lightbox Modal */}
       {activeImage && selectedIndex !== null && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeImage.title}
           onClick={closeLightbox}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-4 backdrop-blur-sm"
         >
-          {/* Close Button */}
           <button
+            type="button"
             onClick={closeLightbox}
             aria-label="Close lightbox"
             className="absolute right-4 top-4 z-50 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20"
@@ -220,8 +215,8 @@ export default function ImageGallery() {
             ✕
           </button>
 
-          {/* Prev Button */}
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               showPrev();
@@ -232,18 +227,14 @@ export default function ImageGallery() {
             ‹
           </button>
 
-          {/* Active Image Container */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[85vh] max-w-5xl flex-col items-center"
+            className="relative flex max-h-[88vh] max-w-[90vw] flex-col items-center"
           >
-            <Image
+            <img
               src={activeImage.src}
               alt={activeImage.title}
-              width={1600}
-              height={1200}
-              unoptimized
-              className="max-h-[75vh] w-auto rounded-xl object-contain shadow-2xl"
+              className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
             />
             <div className="mt-4 text-center text-white">
               <h3 className="text-lg font-semibold">{activeImage.title}</h3>
@@ -254,8 +245,8 @@ export default function ImageGallery() {
             </div>
           </div>
 
-          {/* Next Button */}
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               showNext();
