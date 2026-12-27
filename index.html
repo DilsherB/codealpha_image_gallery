@@ -1,57 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumina — Image Gallery</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Calculator</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <div class="container header-inner">
-      <h1 class="logo">Lumina</h1>
-      <p class="subtitle">Curated visual stories across nature, architecture, travel &amp; tech</p>
+  <div class="calculator">
+    <div class="display">
+      <div id="expression" class="expression"></div>
+      <div id="preview" class="preview"></div>
+      <div id="current-value" class="current-value">0</div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- Filter Controls -->
-    <section class="controls" aria-label="Gallery Filters">
-      <div class="filter-group" id="filterGroup" role="tablist">
-        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
-        <button class="filter-btn" data-filter="nature" role="tab" aria-selected="false">Nature</button>
-        <button class="filter-btn" data-filter="architecture" role="tab" aria-selected="false">Architecture</button>
-        <button class="filter-btn" data-filter="travel" role="tab" aria-selected="false">Travel</button>
-        <button class="filter-btn" data-filter="technology" role="tab" aria-selected="false">Technology</button>
-      </div>
-      <span class="result-count" id="resultCount">12 photos</span>
-    </section>
+    <div class="buttons">
+      <button class="btn btn-action" data-action="clear">AC</button>
+      <button class="btn btn-action" data-action="delete">⌫</button>
+      <button class="btn btn-operator" data-value="%">%</button>
+      <button class="btn btn-operator" data-value="/">÷</button>
 
-    <!-- Gallery Grid -->
-    <section class="gallery-grid" id="galleryGrid" aria-label="Image Gallery">
-      <!-- Cards are rendered dynamically by script.js -->
-    </section>
-  </main>
+      <button class="btn btn-number" data-value="7">7</button>
+      <button class="btn btn-number" data-value="8">8</button>
+      <button class="btn btn-number" data-value="9">9</button>
+      <button class="btn btn-operator" data-value="*">×</button>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image Viewer">
-    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+      <button class="btn btn-number" data-value="4">4</button>
+      <button class="btn btn-number" data-value="5">5</button>
+      <button class="btn btn-number" data-value="6">6</button>
+      <button class="btn btn-operator" data-value="-">−</button>
 
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">&times;</button>
+      <button class="btn btn-number" data-value="1">1</button>
+      <button class="btn btn-number" data-value="2">2</button>
+      <button class="btn btn-number" data-value="3">3</button>
+      <button class="btn btn-operator" data-value="+">+</button>
 
-    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous image">&#10094;</button>
-    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next image">&#10095;</button>
-
-    <figure class="lightbox-content">
-      <img id="lightboxImg" src="" alt="" />
-      <figcaption class="lightbox-caption">
-        <div>
-          <span class="lightbox-badge" id="lightboxCategory"></span>
-          <h2 class="lightbox-title" id="lightboxTitle"></h2>
-        </div>
-        <span class="lightbox-counter" id="lightboxCounter">1 / 12</span>
-      </figcaption>
-    </figure>
+      <button class="btn btn-number span-two" data-value="0">0</button>
+      <button class="btn btn-number" data-value=".">.</button>
+      <button class="btn btn-equals" data-action="equals">=</button>
+    </div>
   </div>
 
   <script src="script.js"></script>
